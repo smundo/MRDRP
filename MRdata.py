@@ -103,13 +103,13 @@ def select_sig_variants(GWAS_dir, output_dir, gwas_list, pval, POS, sig_threshol
                 gwas_cis = gwas_cis.sort_values(POS)
                 gwas_genomesignificant = gwas_cis[gwas_cis[pval] < sig_threshold]
 
-                # gwas_genomesignificant.loc[gwas_genomesignificant.A1FREQ > 0.5, 'MAF'] = 1 - gwas_genomesignificant['A1FREQ']
-                # gwas_genomesignificant.loc[gwas_genomesignificant.A1FREQ < 0.5, 'MAF'] = gwas_genomesignificant['A1FREQ']
+                gwas_genomesignificant.loc[gwas_genomesignificant.A1FREQ > 0.5, 'MAF'] = 1 - gwas_genomesignificant['A1FREQ']
+                gwas_genomesignificant.loc[gwas_genomesignificant.A1FREQ < 0.5, 'MAF'] = gwas_genomesignificant['A1FREQ']
 
-                # gwas_genomesignificant['R^2'] = gwas_genomesignificant.apply(lambda x: Rsquared(x['MAF'], x['BETA']), axis=1)
-                # gwas_genomesignificant['F-statistic'] = gwas_genomesignificant.apply(lambda x: Fstat(x['R^2'], x['N']), axis=1)
+                gwas_genomesignificant['R^2'] = gwas_genomesignificant.apply(lambda x: Rsquared(x['MAF'], x['BETA']), axis=1)
+                gwas_genomesignificant['F-statistic'] = gwas_genomesignificant.apply(lambda x: Fstat(x['R^2'], x['N']), axis=1)
 
-                # gwas_genomesignificant_final = gwas_genomesignificant[gwas_genomesignificant['F-statistic'] > 10]
+                gwas_genomesignificant = gwas_genomesignificant[gwas_genomesignificant['F-statistic'] > 10]
                 
                 dir_name = os.path.basename(exposure_list[i])
                 if not gwas_genomesignificant.empty:
