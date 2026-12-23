@@ -14,10 +14,10 @@ import rpy2.robjects as robjects
 
 ## To aid in printing HTML in notebooks
 import rpy2.ipython.html
-rpy2.ipython.html.init_printing()
+#rpy2.ipython.html.init_printing()
 
 ## To see plots in an output cell
-from rpy2.ipython.ggplot import image_png
+#from rpy2.ipython.ggplot import image_png
 
 from rpy2.robjects.packages import importr, data
 from rpy2.robjects import pandas2ri
@@ -43,14 +43,14 @@ utils = importr('utils')
 base = importr('base')
 utils.chooseCRANmirror(ind=1)
 
-utils.install_packages('TwoSampleMR')
+#utils.install_packages('TwoSampleMR')
 TwoSampleMR = importr('TwoSampleMR')
 
-import rpy2.robjects.lib.ggplot2 as ggplot2
+#import rpy2.robjects.lib.ggplot2 as ggplot2
 
 plink_binary = robjects.r("genetics.binaRies::get_plink_binary()")
 
-utils.install_packages('ieugwasr')
+#utils.install_packages('ieugwasr')
 ieugwasr = importr('ieugwasr')
 
 grdevices = importr('grDevices')
@@ -211,43 +211,47 @@ def MR_analysis(exposure_IVs, updated_exposures, outcome_gwas, delimiter, rsid_o
     p_all = []
     psingle_all = []
     for i in range(len(exposure_IVs)):
-        #outcome_file = outcome_gwas
-        outcome_dat = TwoSampleMR.read_outcome_data(snps = exposure_IVs[i][0], filename=outcome_gwas, sep = delimiter, snp_col = rsid_outcome, beta_col = beta_outcome, se_col = se_outcome, effect_allele_col = effect_allele_outcome, other_allele_col = other_allele_outcome, eaf_col = eaf_outcome, pval_col = pval_outcome)
-        #outcome_dat_list.append(outcome_dat)
+        try:
+            #outcome_file = outcome_gwas
+            outcome_dat = TwoSampleMR.read_outcome_data(snps = exposure_IVs[i].rx2('SNP'), filename=outcome_gwas, sep = delimiter, snp_col = rsid_outcome, beta_col = beta_outcome, se_col = se_outcome, effect_allele_col = effect_allele_outcome, other_allele_col = other_allele_outcome, eaf_col = eaf_outcome, pval_col = pval_outcome)
+            #outcome_dat_list.append(outcome_dat)
 
-        MR_data = TwoSampleMR.harmonise_data(exposure_IVs[i], outcome_dat)
-        res = TwoSampleMR.mr(MR_data)
-        pleiotropy = TwoSampleMR.mr_pleiotropy_test(MR_data)
-        het = TwoSampleMR.mr_heterogeneity(MR_data)
-        res_single = TwoSampleMR.mr_singlesnp(MR_data)
-        psingle = TwoSampleMR.mr_forest_plot(res_single)
-        p = TwoSampleMR.mr_scatter_plot(res, MR_data)
+            MR_data = TwoSampleMR.harmonise_data(exposure_IVs[i], outcome_dat)
+            res = TwoSampleMR.mr(MR_data)
+            pleiotropy = TwoSampleMR.mr_pleiotropy_test(MR_data)
+            het = TwoSampleMR.mr_heterogeneity(MR_data)
+            res_single = TwoSampleMR.mr_singlesnp(MR_data)
+            psingle = TwoSampleMR.mr_forest_plot(res_single)
+            p = TwoSampleMR.mr_scatter_plot(res, MR_data)
         
-        with (robjects.default_converter + pandas2ri.converter).context():
-            res = robjects.conversion.get_conversion().rpy2py(res)
-            MR_data = robjects.conversion.get_conversion().rpy2py(MR_data)
-            pleiotropy = robjects.conversion.get_conversion().rpy2py(pleiotropy)
-            het = robjects.conversion.get_conversion().rpy2py(het)
+            with (robjects.default_converter + pandas2ri.converter).context():
+                res = robjects.conversion.get_conversion().rpy2py(res)
+                MR_data = robjects.conversion.get_conversion().rpy2py(MR_data)
+                pleiotropy = robjects.conversion.get_conversion().rpy2py(pleiotropy)
+                het = robjects.conversion.get_conversion().rpy2py(het)
 
-        res.to_csv(f'{res_out}/{updated_exposures[i]}.csv')
-        MR_data.to_csv(f'{data_out}/{updated_exposures[i]}.csv')
-        pleiotropy.to_csv(f'{pleiotropy_out}/{updated_exposures[i]}.csv')
-        het.to_csv(f'{het_out}/{updated_exposures[i]}.csv')
+            res.to_csv(f'{res_out}/{updated_exposures[i]}.csv')
+            MR_data.to_csv(f'{data_out}/{updated_exposures[i]}.csv')
+            pleiotropy.to_csv(f'{pleiotropy_out}/{updated_exposures[i]}.csv')
+            het.to_csv(f'{het_out}/{updated_exposures[i]}.csv')
 
-        grdevices.png(file=f"{plot_out}/{updated_exposures[i]}.png", width = 1000, height = 850)
-        rprint(p)
-        grdevices.dev_off()
+            grdevices.png(file=f"{plot_out}/{updated_exposures[i]}.png", width = 1000, height = 850)
+            rprint(p)
+            grdevices.dev_off()
 
-        grdevices.png(file=f"{singleSNP_out}/{updated_exposures[i]}_singleSNP.png", width = 1000, height = 850)
-        rprint(psingle)
-        grdevices.dev_off()
+            grdevices.png(file=f"{singleSNP_out}/{updated_exposures[i]}_singleSNP.png", width = 1000, height = 850)
+            rprint(psingle)
+            grdevices.dev_off()
             
-        MR_results.append(res)
-        MR_data_total.append(MR_data)
-        pleiotropy_tests.append(pleiotropy)
-        het_tests.append(het)
-        p_all.append(p)
-        psingle_all.append(psingle)
+            MR_results.append(res)
+            MR_data_total.append(MR_data)
+            pleiotropy_tests.append(pleiotropy)
+            het_tests.append(het)
+            p_all.append(p)
+            psingle_all.append(psingle)
+        except RRuntimeError as e:
+            print(f'Error processing {updated_exposures[i]}: {e}; no SNPs match in outcome dataset.')
+            continue
 
     return MR_results, MR_data_total, pleiotropy_tests, het_tests, p_all, psingle_all
 
