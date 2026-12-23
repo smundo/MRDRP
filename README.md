@@ -81,30 +81,78 @@ We also list the summary statistics specific to the pipeline's pilot study [[2]]
 * GLGC: https://csg.sph.umich.edu/willer/public/glgc-lipids2021/
 * Coronary artery disease GWAS meta-analysis: https://www.ebi.ac.uk/gwas/studies/GCST90132314
 
+## Example usage
 
+Below, we provide an example on how to use the framework. Due to the generalized nature of the pipeline, we note that certain arguments should be changed accordingly based on the user's data sources and directory paths.
 
-## Usage
+To create the directory structure described above, run the below command in a Unix-based terminal. The user will be prompted to enter the number of desired directories (dependent upon the number of exposures being analyzed), and upon completion will have directories that they can populate with their data.
 
-Below are some basic examples of how to use the pipeline, assuming 4 exposures of interest (documentation on each function can be accessed via e.g. `print(MRdata.function.__doc__)` and `print(MRanalysis.function.__doc__)`).
+```bash
+python create_directory_structure.py
+```
+If the user chooses to use data from the UKB-PPP, the above script is not needed, as synapseclient commands automatically place the .tar files for the exposure/protein directories in the user’s desired directory. UKB-PPP summary statistics are publicly available, but they require a free account and a brief data-use agreement before downloading. The following are some steps for retrieval of UKB-PPP data:
 
-Note: arguments should be changed accordingly based on the user's study
+### UKB-PPP Data Download
 
-### Data retrieval
+#### Request access on Synapse
+1. Create a free account on [Synapse](https://www.synapse.org).
+2. Navigate to the UKB-PPP Project Page (syn51364943)
+3. Click "Request Access" and accept terms of use.
+4. Generate a Personal Access Token (PAT) in your synapse account settings for programmatic downloads.
+
+#### Download the Data
+The full dataset is several terabytes; it is recommended to download only the specific ancestry folder or .tar protein archives needed for analysis. The rest of the example will continue with UKB-PPP data downloaded for two proteins, GALNT2 and PCSK9. Perform the following commands to get European Ancestry summary statistics for these proteins:
+
+```bash
+pip install synapseclient
+export SYNAPSE_AUTH_TOKEN="your_personal_access_token"
+synapse get syn51468954 --downloadLocation ./UKB_PPP_Proteins && synapse get syn51468818 --downloadLocation ./UKB_PPP_Proteins
+```
+This will store .tar protein archives in the "UKB_PPP_Proteins" parent directory. The user should then extract the .tar files, which will create the exposure subdirectories.
+
+To map the variants to their rsIDs, the user will also need to retrieve the SNP rsID map files:
+
+```bash
+synapse get -r syn51396727 --downloadLocation ./olink_maps
+``` 
+
+### Selection of variants
+
+The next step involves the selection of statistically significant variants for downstream MR analysis. Coordinates used in the example are those for GALNT2 and PCSK9 from the GRCh38 genome build, acquired from Ensembl. This step can be achieved by entering the below in a Python/iPython session or collecting them in a script, editing arguments according to the user's choices as necessary.
 
 ```python
 import MRdata
+from pathlib import Path
 
 ### Collect exposure data ###
 
-gwas_all = MRdata.get_data('/path/to/exposures_directory', sep='your_delimiter')
+gwas_all = MRdata.get_data('/path/to/UKB_PPP_Proteins', sep=' ')
 
-### Previously acquired genomic positions for 4 genes of interest ###
+### Map variants to rsIDs and transform LOG10P to p-value ###
 
-positions_build37 = [(16, 67516474, 67517716), (15, 90328120, 90358633), (14, 20923350, 20925927), (19, 36358801, 36370693)]
+olink_directory = '/path/to/olink_maps'
+olink_file_pattern = '*.tsv'
+olink_map_files = glob.glob(olink_directory + '/' + olink_file_pattern)
+    
+olink_rsid_fullgenome_map = pd.concat([pd.read_table(f, delimiter = '\t') for f in olink_map_files], ignore_index = True)
 
-### Select significant variants near above positions, expanded by a window of 300 kbp ###
+gwas_full_update = []
+for i in range(len(gwas_all)):
+    gwas = gwas_list[i]
+    gwas['LOG10P'] = 10**(np.negative(gwas['LOG10P']))
+    gwas.rename(columns={'LOG10P': 'p-value'}, inplace = True)
+    merged_withrsid = pd.merge(olink_rsid_fullgenome_map, gwas, how='inner', on='ID')
+    gwas_full_update.append(merged_withrsid)
 
-MRdata.select_sig_variants('/path/to/exposures_directory', output_dir='/path/to/output_directory', gwas_list=gwas_all, pval='p-value', POS='POS19', CHROM='CHROM', genomic_coordinates=positions_build37, window=300000)
+### Previously acquired genomic positions for 2 genes of interest ###
+
+positions_build38 = [(1, 55039447, 55064852), (1, 230057990, 230282122)]
+
+### Select significant variants near above positions, expanded by a window of 300 kbp (cis-acting) ###
+Path("output_directory").mkdir()
+
+MRdata.select_sig_variants('/path/to/UKB_PPP_Proteins', output_dir='/path/to/output_directory', gwas_list=gwas_full_update, pval='p-value', POS='POS38', CHROM='CHROM', genomic_coordinates=positions_build38, window=300000)
+
 ```
 
 ### MR analysis
