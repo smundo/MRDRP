@@ -106,7 +106,7 @@ The full dataset is several terabytes; it is recommended to download only the sp
 ```bash
 pip install synapseclient
 export SYNAPSE_AUTH_TOKEN="your_personal_access_token"
-synapse get syn51468954 --downloadLocation ./UKB_PPP_Proteins && synapse get syn51468818 --downloadLocation ./UKB_PPP_Proteins
+synapse get syn52362532 --downloadLocation ./UKB_PPP_Proteins && synapse get syn51468818 --downloadLocation ./UKB_PPP_Proteins
 ```
 This will store .tar protein archives in the "UKB_PPP_Proteins" parent directory. The user should then extract the .tar files, which will create the exposure subdirectories.
 
