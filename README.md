@@ -101,12 +101,12 @@ If the user chooses to use data from the UKB-PPP, the above script is not needed
 4. Generate a Personal Access Token (PAT) in your synapse account settings for programmatic downloads.
 
 #### Download the Data
-The full dataset is several terabytes; it is recommended to download only the specific ancestry folder or .tar protein archives needed for analysis. The rest of the example will continue with UKB-PPP data downloaded for two proteins, APOE and PCSK9. Perform the following commands to get European Ancestry summary statistics for these proteins:
+The full dataset is several terabytes; it is recommended to download only the specific ancestry folder or .tar protein archives needed for analysis. The rest of the example will continue with UKB-PPP data downloaded for APOE and TNF. Perform the following commands to get European Ancestry summary statistics for these proteins:
 
 ```bash
 pip install synapseclient
 export SYNAPSE_AUTH_TOKEN="your_personal_access_token"
-synapse get syn52362532 --downloadLocation ./UKB_PPP_Proteins && synapse get syn51468818 --downloadLocation ./UKB_PPP_Proteins
+synapse get syn52362532 --downloadLocation ./UKB_PPP_Proteins && synapse get syn51469040 --downloadLocation ./UKB_PPP_Proteins
 ```
 This will store .tar protein archives in the "UKB_PPP_Proteins" parent directory. The user should then extract the .tar files, which will create the exposure subdirectories.
 
@@ -118,7 +118,7 @@ synapse get -r syn51396727 --downloadLocation ./olink_maps
 
 ### Selection of variants
 
-The next step involves the selection of statistically significant variants for downstream MR analysis. Coordinates used in the example are those for GALNT2 and PCSK9 from the GRCh38 genome build, acquired from Ensembl. This step can be achieved by entering the below in a Python/IPython session or collecting them in a script, editing arguments according to the user's choices as necessary.
+The next step involves the selection of statistically significant variants for downstream MR analysis. Coordinates used in the example are those for APOE and TNF from the GRCh38 genome build, acquired from Ensembl. This step can be achieved by entering the below in a Python/IPython session or collecting them in a script, editing arguments according to the user's choices as necessary.
 
 ```python
 import MRdata
@@ -146,7 +146,7 @@ for i in range(len(gwas_all)):
 
 ### Previously acquired genomic positions for 2 genes of interest ###
 
-positions_build38 = [(1, 55039447, 55064852), (1, 230057990, 230282122)]
+positions_build38 = [(19, 44905791, 44909393), (6, 31575565, 31578336)]
 
 ### Select cis-variants significant at p=1e-5 ###
 Path("output_directory").mkdir()
@@ -189,9 +189,19 @@ mrresults, mrdat, pleiotropy, heterogeneity, plots, plots_singleSNP = MRanalysis
 ```
 
 ### Drug-gene interactions and AI-facilitated prioritization of drug candidates
-Drug-gene interactions for protein targets identified as having significant MR estimates (in this example, at p < 0.05/2) can be retrieved by using drug databases such as DGIdb and its [API tool](https://dgidb.org/api) as well as Python wrapper equivalents such as [dgipy](https://github.com/dgidb/dgipy). Once the user has acquired a list of drugs targeting the significant proteins, they can use our AI_Prioritization_for_Drug notebook as a reference to query the three LLMs denoted in the file and rank the drugs . For this example, the user only needs to remove all drugs except for those corresponding to APOE and PCSK9, and the notebook will produce three files:
+Drug-gene interactions for protein targets identified as having significant MR estimates (in this example, at p < 0.05/2) can be retrieved by using drug databases such as DGIdb and its [API tool](https://dgidb.org/api) as well as Python wrapper equivalents such as [dgipy](https://github.com/dgidb/dgipy). Once the user has acquired a list of drugs targeting the significant proteins, they can use our AI_Prioritization_for_Drug notebook as a reference to query the three LLMs denoted in the file and rank the drugs. For this example, the user can run the notebook as is, and it will produce three files:
 
-*
+* CAD_drug_candidates_gpt5.5.csv
+* CAD_drug_candidates_Gemini3.csv
+* CAD_drug_candidates_Claude.csv
+
+As a way to aggregate the LLM results and present drug repurposing candidates that were consistently ranked highly across the three models, the user can run drug_list_cutoff.py. This code provides a function that takes the above files as inputs and outputs the top ranked drugs at a defined threshold (e.g., top 30% ranked drugs) for each model, as well as the intersection of those lists at the threshold. Below is an example for the top 30% ranked drugs.
+
+```python
+import drug_list_cutoff.py as cutoff
+
+cutoff.intersect(['CAD_drug_candidates_gpt5.5.csv', 'CAD_drug_candidates_Gemini3.csv', 'CAD_drug_candidates_Claude.csv'], 0.3, ['GPT5.5', 'Gemini3', 'Claude'], 'Drug')
+```
 
 
 ## References
