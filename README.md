@@ -101,7 +101,7 @@ If the user chooses to use data from the UKB-PPP, the above script is not needed
 4. Generate a Personal Access Token (PAT) in your synapse account settings for programmatic downloads.
 
 #### Download the Data
-The full dataset is several terabytes; it is recommended to download only the specific ancestry folder or .tar protein archives needed for analysis. The rest of the example will continue with UKB-PPP data downloaded for two proteins, GALNT2 and PCSK9. Perform the following commands to get European Ancestry summary statistics for these proteins:
+The full dataset is several terabytes; it is recommended to download only the specific ancestry folder or .tar protein archives needed for analysis. The rest of the example will continue with UKB-PPP data downloaded for two proteins, APOE and PCSK9. Perform the following commands to get European Ancestry summary statistics for these proteins:
 
 ```bash
 pip install synapseclient
@@ -189,8 +189,9 @@ mrresults, mrdat, pleiotropy, heterogeneity, plots, plots_singleSNP = MRanalysis
 ```
 
 ### Drug-gene interactions and AI-facilitated prioritization of drug candidates
-Drug-gene interactions for protein targets identified as having significant MR estimates (in this example, at p < 0.05/2) can be retrieved by using drug databases such as DGIdb and its [API tool](https://dgidb.org/api) as well as Python wrapper equivalents such as [dgipy](https://github.com/dgidb/dgipy). Once the user has acquired a list of drugs targeting the significant proteins, they can use our AI_Prioritization_for_Drug notebook as a reference to query the three LLMs denoted in the file:
+Drug-gene interactions for protein targets identified as having significant MR estimates (in this example, at p < 0.05/2) can be retrieved by using drug databases such as DGIdb and its [API tool](https://dgidb.org/api) as well as Python wrapper equivalents such as [dgipy](https://github.com/dgidb/dgipy). Once the user has acquired a list of drugs targeting the significant proteins, they can use our AI_Prioritization_for_Drug notebook as a reference to query the three LLMs denoted in the file and rank the drugs . For this example, the user only needs to remove all drugs except for those corresponding to APOE and PCSK9, and the notebook will produce three files:
 
+*
 
 
 ## References
