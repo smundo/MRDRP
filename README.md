@@ -2,7 +2,7 @@
 
 MRDRP is a Python-based framework for performing Mendelian Randomization (MR) in the context of drug repurposing. It uses summary statistics data to perform two-sample MR analyses between exposures of interest and a relevant outcome. The pipeline's main function is to iterate through individual "exposure-outcome" relationships and obtains causal estimates between each exposure and the outcome of interest by using the R package [TwoSampleMR](https://mrcieu.github.io/TwoSampleMR/) [[1]](#1). Upon identifying proteins with significant MR estimates, additional scripts allow the user to input a list of drug-gene interactions and query large-language models to prioritize drug candidates for repurposing as potential treatment for a disease of interest [[2]](#2).
 
-MRDRP consists of two Python files: MRdata.py and MRanalysis.py. The former handles data retrieval, while the latter tackles the MR analysis itself. Each file contains functions that the user will access to perform MR. Below is a quick outline of the main functions included (see Usage for a full example)
+MRDRP consists of two primary Python files for data retrieval and MR analysis execution: MRdata.py and MRanalysis.py, respectively. Each file contains functions that the user will access to perform MR. Below is a quick outline of the main functions included for primary MR analysis (see Usage for a full example):
 
 ### MRdata.py
 
@@ -54,6 +54,19 @@ Summary statistics files must include the following minimum information for MR a
 * effect size
 * standard error of the effect size
 * effect allele
+
+## Data and installation requirements
+
+MRDRP requires GWAS summary statistics files as the initial input. It is meant to be generalized such that the user may use whichever datasets they wish, so long as they contain the minimum requirements listed above. We list the summary statistics specific to the pipeline's pilot study [[2]](#2), as well as how to access it, below.
+
+* UK Biobank Pharma Proteomics Project (UKB-PPP; discovery dataset): https://www.synapse.org/Synapse:syn51364943/wiki/622119
+* ARIC study (replication dataset): http://nilanjanchatterjeelab.org/pwas
+* GLGC: https://csg.sph.umich.edu/willer/public/glgc-lipids2021/
+* Coronary artery disease GWAS meta-analysis: https://www.ebi.ac.uk/gwas/studies/GCST90132314
+
+
+
+
 
 ## Usage
 
