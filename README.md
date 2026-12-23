@@ -59,6 +59,12 @@ install_github("MRCIEU/TwoSampleMR")
 install.packages("ieugwasr", repos = c("https://mrcieu.r-universe.dev", "https://cloud.r-project.org"))
 ```
 
+For local LD clumping of variants (i.e., not using the OpenGWAS API/server), a LD reference panel and PLINK binaries are required. In our study, we use the official MRC IEU 1000 Genomes reference panel, which can be downloaded [here](https://cran.r-project.org/web/packages/ieugwasr/vignettes/local_ld.html) to your directory of choice. To get the PLINK binaries, perform the following command in an R session:
+
+```R
+remotes::install_github("MRCIEU/genetics.binaRies")
+```
+
 ## Data requirements
 
 MRDRP requires GWAS summary statistics files as the initial input. It is meant to be generalized such that the user may use whichever datasets they wish, so long as they include the following minimum information for MR analysis[[1]](#1):
