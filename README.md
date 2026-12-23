@@ -1,6 +1,6 @@
 # MRDRP: A Mendelian Randomization-based Drug Repurposing Pipeline with AI-facilitated prioritization
 
-MRDRP is a Python-based framework for performing Mendelian Randomization (MR) in the context of drug repurposing. It uses summary statistics data to perform two-sample MR analyses between exposures of interest and a relevant outcome. The pipeline's main function is to iterate through individual "exposure-outcome" relationships and obtains causal estimates between each exposure and the outcome of interest by using the R package [TwoSampleMR](https://mrcieu.github.io/TwoSampleMR/) [[1]](#1). Upon identifying proteins with significant MR estimates, additional scripts allow the user to input a list of drug-gene interactions and query large-language models to prioritize drug candidates for repurposing as potential treatment for a disease of interest.
+MRDRP is a Python-based framework for performing Mendelian Randomization (MR) in the context of drug repurposing. It uses summary statistics data to perform two-sample MR analyses between exposures of interest and a relevant outcome. The pipeline's main function is to iterate through individual "exposure-outcome" relationships and obtains causal estimates between each exposure and the outcome of interest by using the R package [TwoSampleMR](https://mrcieu.github.io/TwoSampleMR/) [[1]](#1). Upon identifying proteins with significant MR estimates, additional scripts allow the user to input a list of drug-gene interactions and query large-language models to prioritize drug candidates for repurposing as potential treatment for a disease of interest [[2]](#2).
 
 MRDRP consists of two Python files: MRdata.py and MRanalysis.py. The former handles data retrieval, while the latter tackles the MR analysis itself. Each file contains functions that the user will access to perform MR. Below is a quick outline of the main functions included (see Usage for a full example)
 
@@ -102,3 +102,9 @@ mrresults, mrdat, pleiotropy, heterogeneity, plots, plots_singleSNP = MRanalysis
 Hemani G, Zheng J, Elsworth B, Wade KH, Baird D, Haberland V, Laurin C, Burgess S, Bowden J, Langdon R, Tan VY, Yarmolinsky J, Shihab HA, Timpson NJ, Evans DM, Relton C, Martin RM, Davey Smith G, Gaunt TR, Haycock PC, The MR-Base Collaboration.
 The MR-Base platform supports systematic causal inference across the human phenome.
 eLife 2018;7:e34408. doi: 10.7554/eLife.34408
+
+<a id="2">[2]</a>
+Mundo S, Grabowska ME, Dickson AL, Xin Y, Babanejad M, Serley S, Chen AJ, Li B, Li L, Stein CM, Wei W, Feng Q. A
+Mendelian randomization-based drug repurposing pipeline with integrated AI-facilitated prioritization: application to lipid
+traits and coronary artery disease. Version: 3. medRxiv [Preprint]. 2026 August 15. Available from:
+https://www.medrxiv.org/content/10.64898/2026.02.28.26347341v3.article-info DOI: 10.64898/2026.02.28.26347341
