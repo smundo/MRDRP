@@ -59,7 +59,7 @@ install_github("MRCIEU/TwoSampleMR")
 install.packages("ieugwasr", repos = c("https://mrcieu.r-universe.dev", "https://cloud.r-project.org"))
 ```
 
-For local LD clumping of variants (i.e., not using the OpenGWAS API/server), a LD reference panel and PLINK binaries are required. In our study, we use the official MRC IEU 1000 Genomes reference panel, which can be downloaded [here](https://cran.r-project.org/web/packages/ieugwasr/vignettes/local_ld.html) to your directory of choice. To get the PLINK binaries, perform the following command in an R session:
+For local LD clumping of variants (i.e., not using the OpenGWAS API/server), a LD reference panel and a PLINK binaries package are required. In our study, we use the official MRC IEU 1000 Genomes reference panel, which can be downloaded [here](https://cran.r-project.org/web/packages/ieugwasr/vignettes/local_ld.html) to your directory of choice. To get the PLINK binaries package, perform the following command in an R session:
 
 ```R
 remotes::install_github("MRCIEU/genetics.binaRies")
@@ -118,7 +118,7 @@ synapse get -r syn51396727 --downloadLocation ./olink_maps
 
 ### Selection of variants
 
-The next step involves the selection of statistically significant variants for downstream MR analysis. Coordinates used in the example are those for GALNT2 and PCSK9 from the GRCh38 genome build, acquired from Ensembl. This step can be achieved by entering the below in a Python/iPython session or collecting them in a script, editing arguments according to the user's choices as necessary.
+The next step involves the selection of statistically significant variants for downstream MR analysis. Coordinates used in the example are those for GALNT2 and PCSK9 from the GRCh38 genome build, acquired from Ensembl. This step can be achieved by entering the below in a Python/IPython session or collecting them in a script, editing arguments according to the user's choices as necessary.
 
 ```python
 import MRdata
@@ -157,21 +157,41 @@ MRdata.select_sig_variants('/path/to/UKB_PPP_Proteins', output_dir='/path/to/out
 
 ### MR analysis
 
+In this example, we perform a MR analysis with coronary artery disease, using the European Ancestry GWAS with the accession code above (https://www.ebi.ac.uk/gwas/studies/GCST90132314) from Aragam et al. 2022 (see [[2]] for full reference and details). ref_genome_file should point to directory where the user has downloaded the LD reference dataset, and specifically to "EUR" for this example. These steps result in the storage of the analysis results in 6 directories (see below). Primary MR analysis results (i.e., where the user can find the MR estimates) will be under "MR_results".
+
+Download the outcome CAD GWAS
+
+```bash
+wget https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/GCST90132001-GCST90133000/GCST90132314/harmonised/GCST90132314.h.tsv.gz
+```
+
+In a Python/IPython session (or collected as a script), run the following:
+
 ```python
 import MRanalysis
+from pathlib import Path
 
 ### Perform LD clumping (uses output directory specified in previous step as input) ###
 
-exposure_variants, exposure_names = MRanalysis.LD_clump(siv_var_dir='/path/to/output_directory', rsid='rsid', beta='BETA', se='SE', effect_allele='ALLELE1', other_allele='ALLELE0', eaf='A1FREQ', pval='p-value', ref_genome_file='/path/to/ref_genomefile', samplesize='N', chrom='CHROM', pos='POS19', local_clump=True)
+exposure_variants, exposure_names = MRanalysis.LD_clump(sig_var_dir='/path/to/output_directory', rsid='rsid', beta='BETA', se='SE', effect_allele='ALLELE1', other_allele='ALLELE0', eaf='A1FREQ', pval='p-value', ref_genome_file='/path/to/reference/EUR', samplesize='N', chrom='CHROM', pos='POS38', local_clump=True)
+
+### Create destination directories for results ###
+
+destination_folders = ["MR_results", "MR_dat", "MR_pleiotropy_results", "MR_het_results", "MR_scatter", "MR_singleSNP"]
+
+for folder in destination_folders:
+    Path(folder).mkdir(parents=True, exist_ok=True)
 
 ### Perform MR analysis ###
 
-mrresults, mrdat, pleiotropy, heterogeneity, plots, plots_singleSNP = MRanalysis.MR_analysis(exposure_variants, exposure_names, '/path/to/outcome_GWAS', delimiter='\t', rsid_outcome='rsID', beta_outcome='EFFECT_SIZE', se_outcome='SE', effect_allele_outcome='ALT', other_allele_outcome='REF', eaf_outcome='POOLED_ALT_AF', pval_outcome='pvalue', res_out='/MRresults/destination', data_out='/harmonized_data/destination', pleiotropy_out='/pleiotropy_tests/destination', het_out='/heterogeneity_tests/destination', plot_out='/MR_scatterplots/destination', singleSNP_out='/singleSNP_plots/destination')
-
-
-### User's code here to manipulate previous output, select results for exposures with significant MR estimates, etc. ###
+mrresults, mrdat, pleiotropy, heterogeneity, plots, plots_singleSNP = MRanalysis.MR_analysis(exposure_variants, exposure_names, '/path/to/GCST90132314.h.tsv.gz', delimiter='\t', rsid_outcome='rsid', beta_outcome='beta', se_outcome='standard_error', effect_allele_outcome='effect_allele', other_allele_outcome='other_allele', eaf_outcome='effect_allele_frequency', pval_outcome='p_value', res_out='/path/to/MR_results', data_out='/path/to/MR_dat', pleiotropy_out='/path/to/MR_pleiotropy_results', het_out='/path/to/MR_het_results', plot_out='/path/to/MR_scatter', singleSNP_out='/path/to/MR_singleSNP')
 
 ```
+
+### Drug-gene interactions and AI-facilitated prioritization of drug candidates
+Drug-gene interactions for protein targets identified as having significant MR estimates (in this example, at p < 0.05/2) can be retrieved by using drug databases such as DGIdb and its [API tool](https://dgidb.org/api) as well as Python wrapper equivalents such as [dgipy](https://github.com/dgidb/dgipy). Once the user has acquired a list of drugs targeting the significant proteins, they can use our AI_Prioritization_for_Drug notebook as a reference to query the three LLMs denoted in the file:
+
+
 
 ## References
 <a id="1">[1]</a> 
