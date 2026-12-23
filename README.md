@@ -49,12 +49,14 @@ At the moment, usage of MRdata.py requires that the user have their exposure sum
 
 MRDRP requires the latest versions of Python and R. When using a large amount of data, it is recommended to run the pipeline using more advanced computational resources, such as those offered by supercomputing clusters.
 
-For installation of the TwoSampleMR package, perform the following in an R session:
+For installation of the TwoSampleMR package and ieugwasr, perform the following in an R session:
 
 ```R
 install.packages("remotes")
 library(remotes)
 install_github("MRCIEU/TwoSampleMR")
+
+install.packages("ieugwasr", repos = c("https://mrcieu.r-universe.dev", "https://cloud.r-project.org"))
 ```
 
 ## Data requirements
