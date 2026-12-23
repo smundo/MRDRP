@@ -49,22 +49,29 @@ At the moment, usage of MRdata.py requires that the user have their exposure sum
 
 MRDRP requires the latest versions of Python and R. When using a large amount of data, it is recommended to run the pipeline using more advanced computational resources, such as those offered by supercomputing clusters.
 
-Summary statistics files must include the following minimum information for MR analysis[[1]](#1):
+For installation of the TwoSampleMR package, perform the following in an R session:
+
+```R
+install.packages("remotes")
+library(remotes)
+install_github("MRCIEU/TwoSampleMR")
+```
+
+## Data requirements
+
+MRDRP requires GWAS summary statistics files as the initial input. It is meant to be generalized such that the user may use whichever datasets they wish, so long as they include the following minimum information for MR analysis[[1]](#1):
+
 * rsID of each SNP
 * effect size
 * standard error of the effect size
 * effect allele
 
-## Data and installation requirements
-
-MRDRP requires GWAS summary statistics files as the initial input. It is meant to be generalized such that the user may use whichever datasets they wish, so long as they contain the minimum requirements listed above. We list the summary statistics specific to the pipeline's pilot study [[2]](#2), as well as how to access it, below.
+We also list the summary statistics specific to the pipeline's pilot study [[2]](#2), as well as how to access them:
 
 * UK Biobank Pharma Proteomics Project (UKB-PPP; discovery dataset): https://www.synapse.org/Synapse:syn51364943/wiki/622119
 * ARIC study (replication dataset): http://nilanjanchatterjeelab.org/pwas
 * GLGC: https://csg.sph.umich.edu/willer/public/glgc-lipids2021/
 * Coronary artery disease GWAS meta-analysis: https://www.ebi.ac.uk/gwas/studies/GCST90132314
-
-
 
 
 
