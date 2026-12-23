@@ -148,10 +148,10 @@ for i in range(len(gwas_all)):
 
 positions_build38 = [(1, 55039447, 55064852), (1, 230057990, 230282122)]
 
-### Select significant variants near above positions, expanded by a window of 300 kbp (cis-acting) ###
+### Select cis-variants significant at p=1e-5 ###
 Path("output_directory").mkdir()
 
-MRdata.select_sig_variants('/path/to/UKB_PPP_Proteins', output_dir='/path/to/output_directory', gwas_list=gwas_full_update, pval='p-value', POS='POS38', CHROM='CHROM', genomic_coordinates=positions_build38, window=300000)
+MRdata.select_sig_variants('/path/to/UKB_PPP_Proteins', output_dir='/path/to/output_directory', gwas_list=gwas_full_update, pval='p-value', POS='POS38', sig_threshold=1e-5, CHROM='CHROM', genomic_coordinates=positions_build38, window=300000)
 
 ```
 
