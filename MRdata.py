@@ -90,14 +90,29 @@ def select_sig_variants(GWAS_dir, output_dir, gwas_list, pval, POS, sig_threshol
     """
 
     exposure_list = sorted(glob.glob(os.path.join(GWAS_dir, '*')), key = sorting_key)
+    exposure_names = [os.path.basename(os.path.normpath(p)) for p in exposure_list]
+    assert len(exposure_names) == len(genomic_coordinates), (f"Length mismatch: {len(exposure_names)} exposures vs {len(genomic_coordinates)} coordinates")
+    
+    coord_map = {exp: {"chr": c, "start": s, "end": e} for exp, (c, s, e) in zip(exposure_names, genomic_coordinates, strict=True)}
+    gwas_map = {exp: {"gwas_dat": g} for exp, g in zip(exposure_names, gwas_list, strict=True)}
 
-    for i in range(len(gwas_list)):
+    # Verify every target exposure has a valid, non-empty coordinate entry
+    missing_or_empty = [exp for exp in exposure_names if exp not in coord_map or coord_map[exp] is None]
+
+`   if missing_or_empty:
+        raise KeyError(f"Missing coordinates for {len(missing_or_empty)} exposures:" f" {missing_or_empty}")
+
+    print(f"Successfully mapped and validated {len(coord_map)} exposures.")
+
+    
+    for exp in exposure_names:
         if variant_type == 'cis':
             try:
-                gwas = gwas_list[i]
-                chromosome = genomic_coordinates[i][0]
-                lower_limit_pos = genomic_coordinates[i][1] - window
-                upper_limit_pos = genomic_coordinates[i][2] + window
+                gwas = gwas_map[exp]["gwas_dat"]
+                region = coord_map[exp]
+                chromosome = region["chr"]
+                lower_limit_pos = max(0, region["start"] - window)
+                upper_limit_pos = region["end"] + cis_window
                 gwas_cis_bychrom = gwas[gwas[CHROM] == chromosome]
                 gwas_cis = gwas_cis_bychrom[(gwas_cis_bychrom[POS] > lower_limit_pos) & (gwas_cis_bychrom[POS] < upper_limit_pos)]
                 gwas_cis = gwas_cis.sort_values(POS)
@@ -111,20 +126,18 @@ def select_sig_variants(GWAS_dir, output_dir, gwas_list, pval, POS, sig_threshol
 
                 gwas_genomesignificant = gwas_genomesignificant[gwas_genomesignificant['F-statistic'] > 10]
                 
-                dir_name = os.path.basename(exposure_list[i])
                 if not gwas_genomesignificant.empty:
-                    gwas_genomesignificant.to_csv(f'{output_dir}/{dir_name}_full_sig_variants.csv')
+                    gwas_genomesignificant.to_csv(f'{output_dir}/{exp}_full_sig_variants.csv')
                 elif gwas_genomesignificant.empty:
-                    print(f"Dataframe for {dir_name} is empty, not writing to file.")
+                    print(f"Dataframe for {exp} is empty, not writing to file.")
             except Exception as e:
-                print(f"Error processing {dir_name}: {e}")
+                print(f"Error processing {exp}: {e}")
                 continue
         elif variant_type == 'cis+trans':
-            gwas = gwas_list[i]
+            gwas = gwas_map[exp]["gwas_dat"]
             gwas_genomesignificant = gwas[gwas[pval] < sig_threshold]
-            dir_name = os.path.basename(exposure_list[i])
             if not gwas_genomesignificant.empty:
-                gwas_genomesignificant.to_csv(f'{output_dir}/{dir_name}_full_sig_variants.csv')
+                gwas_genomesignificant.to_csv(f'{output_dir}/{exp}_full_sig_variants.csv')
             elif gwas_genomesignificant.empty:
-                print(f"Dataframe for {dir_name} is empty, not writing to file.")
+                print(f"Dataframe for {exp} is empty, not writing to file.")
                 
