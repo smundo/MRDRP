@@ -157,7 +157,7 @@ MRdata.select_sig_variants('/path/to/UKB_PPP_Proteins', output_dir='/path/to/out
 
 ### MR analysis
 
-In this example, we perform a MR analysis with coronary artery disease, using the European Ancestry GWAS with the accession code above (https://www.ebi.ac.uk/gwas/studies/GCST90132314) from Aragam et al. 2022 (see [[2]] for full reference and details). ref_genome_file should point to directory where the user has downloaded the LD reference dataset, and specifically to "EUR" for this example. These steps result in the storage of the analysis results in 6 directories (see below). Primary MR analysis results (i.e., where the user can find the MR estimates) will be under "MR_results".
+In this example, we perform a MR analysis with coronary artery disease, using the European Ancestry GWAS with the accession code above (https://www.ebi.ac.uk/gwas/studies/GCST90132314) from Aragam et al. 2022 (see [[2]](#2) for full reference and details). ref_genome_file should point to directory where the user has downloaded the LD reference dataset, and specifically to "EUR" for this example. These steps result in the storage of the analysis results in 6 directories (see below). Primary MR analysis results (i.e., where the user can find the MR estimates) will be under "MR_results".
 
 Download the outcome CAD GWAS
 
